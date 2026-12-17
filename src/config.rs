@@ -23,17 +23,17 @@ const DEFAULT_SESSION_TTL: i64 = 1800;
 /// Every `vsql_mcp.*` variable. `vsql_mcp_enabled` is NOT here — the
 /// `thread_worker` capability owns that control variable.
 static SPECS: &[SysVarSpec] = &[
-    SysVarSpec::Int { name: c"port", comment: c"HTTP listen port (0 = OS-assigned)", default: DEFAULT_PORT, min: 0, max: 65535, on_change: None },
-    SysVarSpec::Str { name: c"schema", comment: c"Schema to expose (empty = every schema the db_url account can see)", default: c"", on_change: None },
-    SysVarSpec::Bool { name: c"require_auth", comment: c"Require a bearer token on every request", default: false, on_change: None },
-    SysVarSpec::Str { name: c"bearer_token", comment: c"Static bearer token when require_auth is ON", default: c"", on_change: None },
-    SysVarSpec::Bool { name: c"allow_write", comment: c"Enable the write tool (INSERT/UPDATE/DELETE)", default: false, on_change: None },
-    SysVarSpec::Bool { name: c"allow_ddl", comment: c"Enable the ddl tool (CREATE/ALTER/DROP/RENAME TABLE, CREATE/DROP INDEX)", default: false, on_change: None },
-    SysVarSpec::Str { name: c"allowed_tables", comment: c"Comma-separated table allowlist; empty = all", default: c"", on_change: None },
-    SysVarSpec::Int { name: c"max_rows", comment: c"Row cap per query result", default: DEFAULT_MAX_ROWS, min: 1, max: 1_000_000, on_change: None },
-    SysVarSpec::Int { name: c"query_timeout", comment: c"Per-tool-call statement timeout (seconds)", default: DEFAULT_QUERY_TIMEOUT, min: 1, max: 3600, on_change: None },
-    SysVarSpec::Int { name: c"session_ttl", comment: c"Idle MCP session lifetime (seconds)", default: DEFAULT_SESSION_TTL, min: 1, max: 86400, on_change: None },
-    SysVarSpec::Str { name: c"db_url", comment: c"Loopback DSN the extension runs tool queries through (mysql://user:pass@host:port)", default: c"", on_change: None },
+    SysVarSpec::Int { name: c"port", comment: c"HTTP listen port (0 = OS-assigned)", default: DEFAULT_PORT, min: 0, max: 65535, on_change: None, sensitive: false },
+    SysVarSpec::Str { name: c"schema", comment: c"Schema to expose (empty = every schema the db_url account can see)", default: c"", on_change: None, sensitive: false },
+    SysVarSpec::Bool { name: c"require_auth", comment: c"Require a bearer token on every request", default: false, on_change: None, sensitive: false },
+    SysVarSpec::Str { name: c"bearer_token", comment: c"Static bearer token when require_auth is ON", default: c"", on_change: None, sensitive: false },
+    SysVarSpec::Bool { name: c"allow_write", comment: c"Enable the write tool (INSERT/UPDATE/DELETE)", default: false, on_change: None, sensitive: false },
+    SysVarSpec::Bool { name: c"allow_ddl", comment: c"Enable the ddl tool (CREATE/ALTER/DROP/RENAME TABLE, CREATE/DROP INDEX)", default: false, on_change: None, sensitive: false },
+    SysVarSpec::Str { name: c"allowed_tables", comment: c"Comma-separated table allowlist; empty = all", default: c"", on_change: None, sensitive: false },
+    SysVarSpec::Int { name: c"max_rows", comment: c"Row cap per query result", default: DEFAULT_MAX_ROWS, min: 1, max: 1_000_000, on_change: None, sensitive: false },
+    SysVarSpec::Int { name: c"query_timeout", comment: c"Per-tool-call statement timeout (seconds)", default: DEFAULT_QUERY_TIMEOUT, min: 1, max: 3600, on_change: None, sensitive: false },
+    SysVarSpec::Int { name: c"session_ttl", comment: c"Idle MCP session lifetime (seconds)", default: DEFAULT_SESSION_TTL, min: 1, max: 86400, on_change: None, sensitive: false },
+    SysVarSpec::Str { name: c"db_url", comment: c"Loopback DSN the extension runs tool queries through (mysql://user:pass@host:port)", default: c"", on_change: None, sensitive: false },
 ];
 
 pub static SYS_VAR: SysVarCapability = SysVarCapability::new(SPECS);
@@ -44,7 +44,7 @@ fn get_raw(name: &CStr) -> Option<String> {
     let mut val: *mut c_void = std::ptr::null_mut();
     let mut val_len: usize = 0;
     // SAFETY: COMPONENT and name are valid NUL-terminated C strings; val and
-    // val_len are valid, writable, and live for the call. On Some(false) the
+    // val_len are valid, writable, and live for the call. On Ok the
     // server malloc'd a NUL-terminated string into *val, which we free below.
     let result = unsafe {
         SYS_VAR.get(
@@ -55,7 +55,7 @@ fn get_raw(name: &CStr) -> Option<String> {
         )
     };
     match result {
-        Some(false) => {
+        Ok(()) => {
             // SAFETY: on success *val is a valid NUL-terminated C string.
             let s = unsafe { CStr::from_ptr(val.cast::<c_char>()) }
                 .to_string_lossy()
@@ -64,7 +64,7 @@ fn get_raw(name: &CStr) -> Option<String> {
             unsafe { free(val) };
             Some(s)
         }
-        _ => None,
+        Err(_) => None,
     }
 }
 

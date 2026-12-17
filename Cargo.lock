@@ -879,8 +879,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "villagesql"
 version = "0.0.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "308333fa646aac8d6abc411baf8e74d0535fd95ad5e0b5e3d2aed29a2dc5985d"
+source = "git+https://github.com/villagesql/vsql-rust-sdk?rev=956bfd7#956bfd7c9bac8e31ce28775fcc99a136f868283f"
 dependencies = [
  "paste",
  "villagesql-sys",
@@ -889,12 +888,11 @@ dependencies = [
 [[package]]
 name = "villagesql-sys"
 version = "0.0.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64e8b9e4d2ecc638b0af6c0d3cfea7f282373ad9c441bd5dd9f89c6b96c62a55"
+source = "git+https://github.com/villagesql/vsql-rust-sdk?rev=956bfd7#956bfd7c9bac8e31ce28775fcc99a136f868283f"
 
 [[package]]
 name = "vsql_mcp"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "base64",
  "mysql",
