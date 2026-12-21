@@ -1,0 +1,10 @@
+{
+  "name": "vsql_mcp",
+  "label": "vsql_mcp",
+  "version": "0.0.13",
+  "description": "Expose a VillageSQL database as a Model Context Protocol (MCP) server",
+  "maturity": "dev",
+  "license": "GPL-2.0",
+  "author": "VillageSQL",
+  "build_model": "cargo"
+}
